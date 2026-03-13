@@ -1,0 +1,5 @@
+# Placeholder service request
+string name
+---
+# Placeholder service response
+bool accepted

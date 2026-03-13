@@ -38,6 +38,7 @@ RUN apt-get update \
         git \
         gosu \
         iputils-ping \
+        dbus-x11 \
         libgl1-mesa-dri \
         libgl1 \
         libglu1-mesa \
@@ -58,6 +59,7 @@ RUN apt-get update \
         python3-rosdep \
         python3-scipy \
         python3-transforms3d \
+        python3-venv \
         python3-vcstool \
         python3-yaml \
         sudo \
@@ -74,6 +76,7 @@ RUN apt-get update \
         ros-${ROS_DISTRO}-joint-state-publisher-gui \
         ros-${ROS_DISTRO}-joint-trajectory-controller \
         ros-${ROS_DISTRO}-moveit \
+        ros-${ROS_DISTRO}-moveit-msgs \
         ros-${ROS_DISTRO}-moveit-py \
         ros-${ROS_DISTRO}-moveit-servo \
         ros-${ROS_DISTRO}-moveit-task-constructor-capabilities \
@@ -93,6 +96,7 @@ RUN apt-get update \
         ros-${ROS_DISTRO}-tf-transformations \
         ros-${ROS_DISTRO}-tf2-geometry-msgs \
         ros-${ROS_DISTRO}-tf2-tools \
+        ros-${ROS_DISTRO}-ur \
         ros-${ROS_DISTRO}-ur-description \
         ros-${ROS_DISTRO}-ur-moveit-config \
         ros-${ROS_DISTRO}-ur-robot-driver \

@@ -30,6 +30,8 @@ chown -R "${USERNAME}:${USERNAME}" \
     "/home/${USERNAME}/.ros" \
     "/tmp/runtime-${USERNAME}"
 
+chmod 700 "/tmp/runtime-${USERNAME}"
+
 export HOME="/home/${USERNAME}"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/runtime-${USERNAME}}"
 
