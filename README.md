@@ -24,6 +24,57 @@ bash scaffold_lab_workspace.sh
 
 That script creates the package folders, package manifests, starter placeholder files, and the Gazebo world package layout.
 
+## Container Usage
+
+Build the image from the repository root:
+
+```bash
+docker build -t moxynova-lab .
+```
+
+Allow the container to connect to the host X server for Gazebo GUI:
+
+```bash
+xhost +local:
+```
+
+Run the container with the workspace mounted into the ROS 2 workspace:
+
+```bash
+docker run --rm -it \
+  --net=host \
+  --ipc=host \
+  -e DISPLAY=$DISPLAY \
+  -e QT_X11_NO_MITSHM=1 \
+  -e LOCAL_UID=$(id -u) \
+  -e LOCAL_GID=$(id -g) \
+  -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
+  -v "$PWD/src:/workspaces/moxynova_ws/src" \
+  moxynova-lab
+```
+
+Inside the container, build the workspace and launch the factory world:
+
+```bash
+cd /workspaces/moxynova_ws
+colcon build --symlink-install
+source install/setup.bash
+export GZ_SIM_RESOURCE_PATH=/workspaces/moxynova_ws/src/lab_robot_gazebo/models:$GZ_SIM_RESOURCE_PATH
+gz sim -v 4 /workspaces/moxynova_ws/src/lab_robot_gazebo/worlds/lab_factory.sdf
+```
+
+Run Gazebo without the GUI when only the server is needed:
+
+```bash
+gz sim -s -v 4 /workspaces/moxynova_ws/src/lab_robot_gazebo/worlds/lab_factory.sdf
+```
+
+Remove the temporary X server permission after closing the container:
+
+```bash
+xhost -local:
+```
+
 ## Workspace Tree
 
 ```text
