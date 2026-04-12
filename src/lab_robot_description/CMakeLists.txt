@@ -15,6 +15,7 @@ install(DIRECTORY
   PATTERN "*.xacro"
   PATTERN "*.urdf"
   PATTERN "*.sdf"
+  PATTERN "*.srdf"
   PATTERN "*.world"
   PATTERN "*.sql"
   PATTERN "*.json"

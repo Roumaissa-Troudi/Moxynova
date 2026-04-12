@@ -17,5 +17,9 @@ setup(
     description='Scaffold package for lab_demo_tasks.',
     license='Apache-2.0',
     tests_require=['pytest'],
-    entry_points={'console_scripts': []},
+    entry_points={
+        'console_scripts': [
+            'pick_place_moveit_action = lab_demo_tasks.pick_place_moveit_action:main',
+        ],
+    },
 )

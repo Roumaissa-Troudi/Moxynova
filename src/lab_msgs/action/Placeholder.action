@@ -1,8 +1,0 @@
-# Placeholder action goal
-string goal_name
----
-# Placeholder action result
-bool success
----
-# Placeholder action feedback
-string state

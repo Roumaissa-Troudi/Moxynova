@@ -17,5 +17,10 @@ setup(
     description='Scaffold package for lab_utils.',
     license='Apache-2.0',
     tests_require=['pytest'],
-    entry_points={'console_scripts': []},
+    entry_points={
+        'console_scripts': [
+            'robotiq_joint_state_publisher = lab_utils.robotiq_joint_state_publisher:main',
+            'wait_for_nonempty_joint_state = lab_utils.wait_for_nonempty_joint_state:main',
+        ],
+    },
 )

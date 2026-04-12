@@ -32,16 +32,17 @@ Build the image from the repository root:
 docker build -t moxynova-lab .
 ```
 
-Allow the container to connect to the host X server for Gazebo GUI:
+Allow the container to connect to the host X server for Gazebo:
 
 ```bash
 xhost +local:
 ```
 
-Run the container with the workspace mounted into the ROS 2 workspace:
+Run the container:
 
 ```bash
 docker run --rm -it \
+  --name moxynova_runtime \
   --net=host \
   --ipc=host \
   -e DISPLAY=$DISPLAY \
@@ -49,24 +50,35 @@ docker run --rm -it \
   -e LOCAL_UID=$(id -u) \
   -e LOCAL_GID=$(id -g) \
   -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
-  -v "$PWD/src:/workspaces/moxynova_ws/src" \
   moxynova-lab
 ```
 
-Inside the container, build the workspace and launch the factory world:
+The default container command will:
+
+- launch Gazebo with `pick_and_place_demo.world`
+- use the UR robot description with an attached Robotiq 2F-85 visual gripper
+- launch MoveIt without RViz
+- run `lab_demo_tasks pick_place_moveit_action`
+
+If you want RViz as well, add `-e LAUNCH_RVIZ=true` to `docker run`.
+
+If the container is already running and you want to rerun only the demo node:
 
 ```bash
-cd /workspaces/moxynova_ws
-colcon build --symlink-install
-source install/setup.bash
-export GZ_SIM_RESOURCE_PATH=/workspaces/moxynova_ws/src/lab_robot_gazebo/models:$GZ_SIM_RESOURCE_PATH
-gz sim -v 4 /workspaces/moxynova_ws/src/lab_robot_gazebo/worlds/lab_factory.sdf
+docker exec -u developer -it moxynova_runtime bash -lc '
+source /opt/ros/jazzy/setup.bash
+source /workspaces/moxynova_ws/install/setup.bash
+export HOME=/home/developer
+export XDG_RUNTIME_DIR=/tmp/runtime-developer
+export ARM_TRAJECTORY_ACTION=/scaled_joint_trajectory_controller/follow_joint_trajectory
+ros2 run lab_demo_tasks pick_place_moveit_action
+'
 ```
 
-Run Gazebo without the GUI when only the server is needed:
+To stop the running container:
 
 ```bash
-gz sim -s -v 4 /workspaces/moxynova_ws/src/lab_robot_gazebo/worlds/lab_factory.sdf
+docker stop moxynova_runtime
 ```
 
 Remove the temporary X server permission after closing the container:

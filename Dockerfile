@@ -16,6 +16,13 @@ ENV ROS_DISTRO=${ROS_DISTRO}
 ENV GZ_VERSION=${GZ_VERSION}
 ENV ROS_WS=/workspaces/moxynova_ws
 ENV COLCON_HOME=/home/${USERNAME}/.colcon
+ENV UR_TYPE=ur3e
+ENV UR_DESCRIPTION_FILE=${ROS_WS}/src/lab_robot_description/urdf/ur_with_robotiq_2f_85.urdf.xacro
+ENV PICK_PLACE_WORLD_FILE=${ROS_WS}/src/lab_robot_gazebo/worlds/pick_and_place_demo.world
+ENV ARM_TRAJECTORY_ACTION=/scaled_joint_trajectory_controller/follow_joint_trajectory
+ENV MOVEIT_PLANNING_GROUP=ur_manipulator
+ENV LAUNCH_RVIZ=false
+ENV ROS_DOMAIN_ID=42
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -55,9 +62,12 @@ RUN apt-get update \
         python3-dev \
         python3-numpy \
         python3-opencv \
+        python3-pil \
+        python3-pil.imagetk \
         python3-pip \
         python3-rosdep \
         python3-scipy \
+        python3-tk \
         python3-transforms3d \
         python3-venv \
         python3-vcstool \
@@ -106,6 +116,9 @@ RUN apt-get update \
         ros-${ROS_DISTRO}-xacro \
     && rm -rf /var/lib/apt/lists/*
 
+RUN sed -i 's/from launch_ros.actions import Node/from launch_ros.actions import Node\nfrom launch_ros.parameter_descriptions import ParameterValue/' /opt/ros/${ROS_DISTRO}/share/ur_simulation_gz/launch/ur_sim_control.launch.py \
+    && sed -i 's/robot_description = {"robot_description": robot_description_content}/robot_description = {"robot_description": ParameterValue(robot_description_content, value_type=str)}/' /opt/ros/${ROS_DISTRO}/share/ur_simulation_gz/launch/ur_sim_control.launch.py
+
 RUN rosdep init 2>/dev/null || true \
     && rosdep update --rosdistro ${ROS_DISTRO}
 
@@ -126,13 +139,22 @@ RUN if getent group ${USERNAME} >/dev/null 2>&1; then \
     && chown -R ${USERNAME}:${USERNAME} ${ROS_WS} /home/${USERNAME}
 
 COPY docker/entrypoint.sh /usr/local/bin/moxynova-entrypoint.sh
+COPY docker/run_pick_place_demo.sh /usr/local/bin/moxynova-pick-place-demo.sh
+COPY --chown=${USERNAME}:${USERNAME} src ${ROS_WS}/src
 
 RUN chmod +x /usr/local/bin/moxynova-entrypoint.sh \
+    && chmod +x /usr/local/bin/moxynova-pick-place-demo.sh \
     && echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /etc/bash.bashrc \
     && echo "if [ -f ${ROS_WS}/install/setup.bash ]; then source ${ROS_WS}/install/setup.bash; fi" >> /etc/bash.bashrc \
-    && echo "if [ -f /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash ]; then source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash; fi" >> /etc/bash.bashrc
+    && echo "if [ -f /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash ]; then source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash; fi" >> /etc/bash.bashrc \
+    && source /opt/ros/${ROS_DISTRO}/setup.bash \
+    && colcon --log-base ${ROS_WS}/log build \
+        --symlink-install \
+        --base-paths ${ROS_WS}/src \
+        --build-base ${ROS_WS}/build \
+        --install-base ${ROS_WS}/install
 
 WORKDIR ${ROS_WS}
 
 ENTRYPOINT ["/usr/local/bin/moxynova-entrypoint.sh"]
-CMD ["bash"]
+CMD ["/usr/local/bin/moxynova-pick-place-demo.sh"]
